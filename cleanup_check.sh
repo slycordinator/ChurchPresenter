@@ -78,11 +78,12 @@ fi
 # `verboseLog` flag. DEVELOPMENT_GUIDE.md's decision log lists the same exceptions.
 echo ""
 echo "Modules:"
-MODULES=$(grep -oE 'include\(":[A-Za-z-]+"\)' settings.gradle.kts | sed -E 's/include\(":(.*)"\)/\1/' | grep -v '^composeApp$')
+MODULES=()
+mapfile -t MODULES < <(grep -oE 'include\(":[A-Za-z-]+"\)' settings.gradle.kts | sed -E 's/include\(":(.*)"\)/\1/' | grep -v '^composeApp$') || true
 MOD_CRITICAL=0
 MOD_WARNINGS=0
 MOD_DIRTY=0
-for MOD in $MODULES; do
+for MOD in "${MODULES[@]}"; do
     [[ -d "$MOD/src" ]] || continue
     M_WILD=$(grep -crE '^import .*\.\*$' --include='*.kt' "$MOD/src" 2>/dev/null | tr -d ' ')
     M_M2=$(grep -rE '^import androidx\.compose\.material\.' --include='*.kt' "$MOD/src" 2>/dev/null \
@@ -105,7 +106,7 @@ for MOD in $MODULES; do
     fi
 done
 if (( MOD_DIRTY == 0 )); then
-    echo "   ✅ PASS — $(echo "$MODULES" | wc -l | tr -d ' ') modules clean"
+    echo "   ✅ PASS — $(echo "${MODULES[*]}" | wc -l | tr -d ' ') modules clean"
 fi
 
 echo ""
