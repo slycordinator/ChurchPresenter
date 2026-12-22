@@ -9,6 +9,7 @@
 # Usage: ./build_linux.sh [path-to-decklink-sdk-headers]
 
 set -e
+# use BASH_SOURCE[0] for path to sript
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$SCRIPT_DIR"
 REPO_DIR="$SCRIPT_DIR/../.."
@@ -26,6 +27,7 @@ if [[ ! -d "$SDK_DIR" ]]; then
 fi
 
 # Auto-detect Linux/include subdirectory if given the SDK root
+# simply to use one [[ ]] block
 if [[ ! -f "$SDK_DIR/DeckLinkAPI.h" && -f "$SDK_DIR/Linux/include/DeckLinkAPI.h" ]]; then
     SDK_DIR="$SDK_DIR/Linux/include"
     echo "Auto-detected headers in: $SDK_DIR"
